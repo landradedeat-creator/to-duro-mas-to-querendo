@@ -557,6 +557,32 @@
       animation: confettiUp 0.85s ease-out forwards;
     }
 
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-2);
+      border: 1px solid var(--accent-1-30);
+      border-radius: 99px;
+      padding: 10px 20px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--teal);
+      letter-spacing: 0.06em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 200;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     /* phase divider inside body */
     .phase-section-label {
       font-family: 'DM Mono', monospace;
@@ -1137,6 +1163,8 @@
   <button class="reset-btn" onclick="resetAll()">↺ Reiniciar progresso</button>
 </div>
 
+<div id="toast"></div>
+
 <script>
   const TOTAL_LESSONS = 20;
   const LESSONS_PER_PHASE = 4;
@@ -1270,6 +1298,15 @@
     setTimeout(() => { card.style.overflow = ''; }, 1350);
   }
 
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
   function triggerMilestoneGlow(pct) {
     if (pct === 0 || pct % 25 !== 0) return;
     replayAnimation(document.getElementById('progress-fill'), 'milestone-glow');
@@ -1292,12 +1329,17 @@
       if (isPhaseComplete(phase) && phase < 5) {
         phaseOpen[phase + 1] = true;
         triggerPhaseConfetti(document.getElementById(`phase-${phase}`));
+        showToast(`Fase ${phase} concluída! 🎉`);
         setTimeout(() => {
           const next = document.getElementById(`phase-${phase + 1}`);
-          if (next) next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (next) {
+            const top = next.getBoundingClientRect().top + window.scrollY - 64;
+            window.scrollTo({ top, behavior: 'smooth' });
+          }
         }, 600);
       } else if (phase === 5 && isPhaseComplete(5)) {
         triggerPhaseConfetti(document.getElementById('phase-5'));
+        showToast('Trilha concluída! 🏆');
       }
     }
 
